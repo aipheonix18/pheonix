@@ -1,4 +1,4 @@
-const GROQ_API_KEY = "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"; 
+const GROQ_API_KEY = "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"; 
 
 let currentChatId = Date.now().toString();
 
