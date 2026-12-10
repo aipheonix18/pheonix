@@ -20,7 +20,7 @@
                 </div>
             </div>
 
-            <!-- New Chat & Home Navigation -->
+            <!-- New Workspace Session & Home Navigation -->
             <div class="sidebar-action">
                 <button class="new-chat-btn" onclick="startNewChat()">
                     <span class="btn-icon">+</span> New Workspace Session
@@ -73,11 +73,29 @@
             </header>
 
             <div id="chat-box" class="chat-messages">
-                <div class="message ai-message">
-                    <div class="avatar-glow">🔥</div>
-                    <div class="content">
-                        <h3>System Initialized.</h3>
-                        <p>Welcome back to Phoenix AI Studio. Select a module or type your query below to begin engineering or studying at lightning speed.</p>
+                <!-- Welcome Cards Screen -->
+                <div class="welcome-container" id="welcome-screen">
+                    <div class="welcome-hero">
+                        <div class="avatar-glow large-glow">🔥</div>
+                        <h2>Phoenix AI Studio</h2>
+                        <p>Select a preset module or type your query below to begin engineering at lightning speed.</p>
+                    </div>
+                    <div class="welcome-cards-grid">
+                        <div class="welcome-card" onclick="sendPreset('Explain quantum algorithms simply with a step-by-step breakdown')">
+                            <div class="card-icon">⚛️</div>
+                            <h3>Study & Concepts</h3>
+                            <p>Break down complex topics into clear explanations.</p>
+                        </div>
+                        <div class="welcome-card" onclick="sendPreset('How can I optimize this neural network for larger datasets with a Python code example?')">
+                            <div class="card-icon">🧠</div>
+                            <h3>Deep Learning</h3>
+                            <p>Write, refactor, and debug advanced code architectures.</p>
+                        </div>
+                        <div class="welcome-card" onclick="sendPreset('Give me a comprehensive knowledge summary on modern web security practices')">
+                            <div class="card-icon">📖</div>
+                            <h3>Knowledge Hub</h3>
+                            <p>Synthesize documentation and study notes instantly.</p>
+                        </div>
                     </div>
                 </div>
             </div>
