@@ -22,11 +22,28 @@ function startNewChat() {
     currentChatId = Date.now().toString();
     const chatBox = document.getElementById("chat-box");
     chatBox.innerHTML = `
-        <div class="message ai-message">
-            <div class="avatar-glow">🔥</div>
-            <div class="content">
-                <h3>New Workspace Started.</h3>
-                <p>How can I help you engineer or study your next topic?</p>
+        <div class="welcome-container" id="welcome-screen">
+            <div class="welcome-hero">
+                <div class="avatar-glow large-glow">🔥</div>
+                <h2>Phoenix AI Studio</h2>
+                <p>Select a preset module or type your query below to begin engineering at lightning speed.</p>
+            </div>
+            <div class="welcome-cards-grid">
+                <div class="welcome-card" onclick="sendPreset('Explain quantum algorithms simply with a step-by-step breakdown')">
+                    <div class="card-icon">⚛️</div>
+                    <h3>Study & Concepts</h3>
+                    <p>Break down complex topics into clear explanations.</p>
+                </div>
+                <div class="welcome-card" onclick="sendPreset('How can I optimize this neural network for larger datasets with a Python code example?')">
+                    <div class="card-icon">🧠</div>
+                    <h3>Deep Learning</h3>
+                    <p>Write, refactor, and debug advanced code architectures.</p>
+                </div>
+                <div class="welcome-card" onclick="sendPreset('Give me a comprehensive knowledge summary on modern web security practices')">
+                    <div class="card-icon">📖</div>
+                    <h3>Knowledge Hub</h3>
+                    <p>Synthesize documentation and study notes instantly.</p>
+                </div>
             </div>
         </div>
     `;
@@ -67,27 +84,19 @@ function loadActiveChat() {
 function renderChat(messages) {
     const chatBox = document.getElementById("chat-box");
     if (!chatBox) return;
-    chatBox.innerHTML = "";
     
     if (!messages || messages.length === 0) {
-        chatBox.innerHTML = `
-            <div class="message ai-message">
-                <div class="avatar-glow">🔥</div>
-                <div class="content">
-                    <h3>System Initialized.</h3>
-                    <p>Welcome back to Phoenix AI Studio. Select a module or type your query below to begin engineering or studying at lightning speed.</p>
-                </div>
-            </div>
-        `;
+        startNewChat();
         return;
     }
 
+    chatBox.innerHTML = "";
     messages.forEach(msg => {
         const msgDiv = document.createElement("div");
         msgDiv.className = `message ${msg.role === 'user' ? 'user-message' : 'ai-message'}`;
         msgDiv.innerHTML = `
             <div class="avatar-glow">${msg.role === 'user' ? '👤' : '🔥'}</div>
-            <div class="content">${escapeHtml(msg.text)}</div>
+            <div class="content">${formatMessageContent(msg.text)}</div>
         `;
         chatBox.appendChild(msgDiv);
     });
@@ -112,6 +121,12 @@ async function sendMessage() {
     const userText = inputField.value.trim();
     if (!userText) return;
 
+    // Remove welcome screen on first message
+    const welcomeScreen = document.getElementById("welcome-screen");
+    if (welcomeScreen) {
+        welcomeScreen.remove();
+    }
+
     // Display User Message
     const userMsgDiv = document.createElement("div");
     userMsgDiv.className = "message user-message";
@@ -127,12 +142,12 @@ async function sendMessage() {
     messages.push({ role: 'user', text: userText });
     saveCurrentChat(messages);
 
-    // Display Loading AI Message
+    // Display Loading AI Message container with typing cursor
     const aiMsgDiv = document.createElement("div");
     aiMsgDiv.className = "message ai-message";
     aiMsgDiv.innerHTML = `
         <div class="avatar-glow">🔥</div>
-        <div class="content">Phoenix is analyzing...</div>
+        <div class="content"><span class="typing-text">Phoenix is thinking...</span></div>
     `;
     chatBox.appendChild(aiMsgDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -154,9 +169,25 @@ async function sendMessage() {
         
         if (data.choices && data.choices.length > 0) {
             const reply = data.choices[0].message.content;
-            aiMsgDiv.querySelector(".content").innerText = reply;
-            messages.push({ role: 'ai', text: reply });
-            saveCurrentChat(messages);
+            
+            // Live word-by-word typing effect
+            const contentDiv = aiMsgDiv.querySelector(".content");
+            contentDiv.innerHTML = "";
+            let i = 0;
+            
+            function typeWriter() {
+                if (i < reply.length) {
+                    contentDiv.innerHTML = formatMessageContent(reply.substring(0, i + 1));
+                    i++;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    setTimeout(typeWriter, 12);
+                } else {
+                    messages.push({ role: 'ai', text: reply });
+                    saveCurrentChat(messages);
+                }
+            }
+            typeWriter();
+
         } else if (data.error) {
             aiMsgDiv.querySelector(".content").innerText = "Groq Error: " + data.error.message;
         } else {
@@ -165,7 +196,14 @@ async function sendMessage() {
     } catch (error) {
         aiMsgDiv.querySelector(".content").innerText = "Network connection error.";
     }
-    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function formatMessageContent(text) {
+    let escaped = escapeHtml(text);
+    // Convert basic markdown code blocks ``` code ```
+    escaped = escaped.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    // Convert newlines to breaks
+    return escaped.replace(/\n/g, '<br>');
 }
 
 function escapeHtml(text) {
